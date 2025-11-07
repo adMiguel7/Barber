@@ -1,0 +1,196 @@
+/* ==================== CONTAINER PRINCIPAL ==================== */
+.historico-container {
+  max-width: 1400px;
+  width: 100%;
+  max-height: 83vh;
+  padding: 20px;
+  background: #1e1e1e;
+  border-radius: 15px;
+  font-family: 'Poppins', sans-serif;
+  color: #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Scroll personalizado */
+.historico-container::-webkit-scrollbar {
+  width: 8px;
+}
+.historico-container::-webkit-scrollbar-thumb {
+  background-color: #0d6efd;
+  border-radius: 4px;
+}
+.historico-container::-webkit-scrollbar-track {
+  background: #2c2c2c;
+}
+
+/* ==================== TÍTULOS ==================== */
+h1 {
+  text-align: center;
+  font-size: 28px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.subtitulo {
+  text-align: center;
+  color: #b0b0b0;
+  margin-bottom: 10px;
+}
+
+/* ==================== NAVEGAÇÃO DA SEMANA ==================== */
+.week-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.week-navigation button {
+  background: #0d6efd;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.week-navigation button:hover {
+  background: #0b5ed7;
+  transform: scale(1.05);
+}
+
+/* ==================== GRADE DE DIAS ==================== */
+.week-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 10px 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+/* Cada dia da semana */
+.day-column {
+  background: #2c2c2c;
+  border-radius: 12px;
+  flex: 1;
+  min-width: 160px;
+  padding: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.day-column h2 {
+  text-align: center;
+  font-size: 16px;
+  background: #0d6efd;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 0;
+  width: 100%;
+  margin-bottom: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* ==================== LISTA DE SERVIÇOS ==================== */
+.servicos-wrapper {
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.servicos-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+.servicos-wrapper::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+/* ==================== CARTÕES DE SERVIÇO ==================== */
+.servico-card {
+  background: #3a3a3a;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: 0.3s ease;
+  font-size: 13px;
+  color: #e0e0e0;
+  width: 100%;
+}
+
+.servico-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Estado dos serviços */
+.servico-card.concluido {
+  border-left: 4px solid #28a745;
+}
+.servico-card.cancelado {
+  border-left: 4px solid #dc3545;
+}
+
+/* Informações do serviço */
+.servico-card .info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.servico-card .emoji {
+  font-size: 16px;
+}
+
+.servico-card .detalhes {
+  color: #ccc;
+  font-size: 12px;
+}
+
+/* ==================== AÇÕES ==================== */
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.acoes button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #b0b0b0;
+  transition: 0.2s ease;
+}
+
+.acoes button:hover {
+  color: #0d6efd;
+  transform: scale(1.1);
+}
+
+/* ==================== SEM DADOS ==================== */
+.sem-dados {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  margin-top: 10px;
+}

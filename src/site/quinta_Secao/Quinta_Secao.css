@@ -1,0 +1,38 @@
+.container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 20px;
+    background-color: #121212; /* fundo escuro elegante */
+    color: #fff;
+    font-family: 'Lusitana', serif;
+    gap: 30px;
+}
+
+/* Título acima do mapa */
+.titulo_mapa {
+    font-size: 36px;
+    color: #36C077; /* verde discreto para destaque */
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+/* Bloco do mapa */
+.bloco_maps {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Estilo do mapa */
+.mapa {
+    width: 100%;
+    height: 450px;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+}

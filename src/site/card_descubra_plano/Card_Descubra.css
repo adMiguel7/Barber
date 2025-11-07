@@ -1,0 +1,305 @@
+/* ==================== CARD PRINCIPAL ==================== */
+.cartao-bloco {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    height: auto;
+    padding-top: 200px;
+}
+
+.cartao {
+    background: linear-gradient(135deg, #2b2b2b, #1f1f1f);
+    height: 250px;
+    width: 450px;
+    display: flex;
+    flex-direction: column;
+    margin-right: 80px;
+    border-radius: 28px;
+    padding: 25px;
+    color: #e0e0e0;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 0 8px rgba(0,0,0,0.2);
+}
+
+.titulos {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-left: 5%;
+}
+
+.titulo-descubra {
+    font-size: 36px;
+    color: #f5f5f5;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+}
+
+.titulo-servico {
+    font-size: 38px;
+    color: #bbbbbb;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+}
+
+.bloco-btn {
+    display: flex;
+    margin-left: 16%;
+    margin-top: 20px;
+}
+
+/* ==================== BOTÃO AGENDAR ==================== */
+.btn-agendar {
+    cursor: pointer;
+    background: linear-gradient(135deg, #1abc9c, #16a085);
+    color: #fff;
+    font-family: 'Lusitana', serif;
+    font-size: 22px;
+    font-weight: 600;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-agendar:hover {
+    background: linear-gradient(135deg, #16a085, #1abc9c);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+}
+
+/* ==================== MODAL ==================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+.modal {
+    background: #1b1b1b;
+    padding: 25px;
+    border-radius: 20px;
+    width: 450px;
+    max-height: 85vh;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+}
+
+/* Cabeçalho do modal */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+}
+
+.modal-header h2 {
+    font-size: 24px;
+    color: #1abc9c;
+    font-weight: 700;
+}
+
+.modal-header span {
+    font-size: 14px;
+    color: #aaa;
+}
+
+/* ==================== SERVIÇOS GRID ==================== */
+.servicos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px 5px;
+}
+
+.servico-card {
+    background: #272727;
+    border-radius: 16px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.servico-card p {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 8px 0 4px;
+}
+
+.servico-card small {
+    color: #aaa;
+}
+
+.servico-card:hover {
+    background: linear-gradient(135deg, #1abc9c, #16a085);
+    color: #fff;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+}
+
+.servico-card.ativo {
+    border: 2px solid #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+/* ==================== HORÁRIOS GRID ==================== */
+.horarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.horario-btn {
+    background: linear-gradient(135deg, #2c2c2c, #3a3a3a);
+    border-radius: 12px;
+    border: 1px solid #555;
+    color: #fff;
+    padding: 12px 0;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.horario-btn:hover {
+    background: linear-gradient(135deg, #1abc9c, #16a085);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+}
+
+.horario-btn.ativo {
+    background: linear-gradient(135deg, #16a085, #1abc9c);
+    border: 2px solid #fff;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+}
+
+/* Scroll elegante */
+.servicos-grid::-webkit-scrollbar,
+.horarios-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.servicos-grid::-webkit-scrollbar-thumb,
+.horarios-grid::-webkit-scrollbar-thumb {
+    background-color: #1abc9c;
+    border-radius: 3px;
+}
+
+.servicos-grid::-webkit-scrollbar-track,
+.horarios-grid::-webkit-scrollbar-track {
+    background: #2c2c2c;
+    border-radius: 3px;
+}
+
+/* ==================== CONFIRMAÇÃO ==================== */
+.confirmacao {
+    background: #272727;
+    padding: 20px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+}
+
+.confirmacao p {
+    font-size: 18px;
+    color: #f0f0f0;
+}
+
+.btns-confirmacao {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.btn-voltar, .btn-confirmar {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-voltar {
+    background: #555;
+    color: #fff;
+}
+
+.btn-voltar:hover {
+    background: #777;
+}
+
+.btn-confirmar {
+    background: #1abc9c;
+    color: #fff;
+}
+
+.btn-confirmar:hover {
+    background: #16a085;
+}
+
+/* ==================== BOTÃO FECHAR MODAL ==================== */
+.btn-fechar {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: #555;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    align-self: flex-end;
+}
+
+.btn-fechar:hover {
+    background: #777;
+}
+
+/* ==================== RESPONSIVO ==================== */
+@media(max-width: 992px) {
+    .cartao-bloco {
+        justify-content: center;
+        padding-top: 100px;
+    }
+
+    .cartao {
+        width: 90%;
+        margin-right: 0;
+    }
+
+    .servicos-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    }
+
+    .horarios-grid {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    }
+}

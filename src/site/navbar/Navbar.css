@@ -1,0 +1,276 @@
+.nav-main {
+  width: 100%;
+  height: 100px; /* menor altura para visual mais limpo */
+  background: #121212; /* tom escuro neutro */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 50px;
+  box-shadow: 0 3px 8px rgba(255, 255, 255, 0.56);
+  position: fixed;
+  top: 0;
+  z-index: 100;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* LOGO */
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 40px;
+  width: 40px;
+}
+
+.titulo-logo {
+  margin-left: 10px;
+  font-size: 28px;
+  color: #e0e0e0;
+  font-weight: 700;
+}
+
+/* LINKS DO MENU */
+.itens-nav {
+  display: flex;
+  justify-content: center;
+}
+
+.barra-nav {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.itens-lista-nav {
+  margin: 0 20px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #e0e0e0;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.itens-lista-nav:hover {
+  color: #1abc9c; /* cor destaque */
+}
+
+.itens-lista-nav::after {
+  content: '';
+  display: block;
+  height: 2px;
+  width: 0%;
+  background: #1abc9c;
+  transition: width 0.3s;
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+}
+
+.itens-lista-nav:hover::after {
+  width: 100%;
+}
+
+/* LOGIN E REGISTRO */
+.login {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-login,
+.btn-registro {
+  font-size: 16px;
+  padding: 8px 20px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-login {
+  background: transparent;
+  color: #e0e0e0;
+}
+
+.btn-login:hover {
+  background: #1abc9c;
+  color: #fff;
+  border-color: #1abc9c;
+}
+
+.btn-registro {
+  background: #1abc9c;
+  color: #fff;
+  border-color: #1abc9c;
+}
+
+.btn-registro:hover {
+  background: transparent;
+  color: #1abc9c;
+  border-color: #1abc9c;
+}
+
+/* Modal de login */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+}
+
+.modal {
+  background: #1e1e1e;
+  padding: 30px;
+  border-radius: 10px;
+  width: 350px;
+  color: #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal h2 {
+  margin: 0;
+  text-align: center;
+}
+
+.modal input {
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  font-size: 16px;
+}
+
+.modal button {
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  background: #1abc9c;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal button:hover {
+  background: transparent;
+  color: #1abc9c;
+  border: 2px solid #1abc9c;
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e0e0e0;
+}
+
+.nome-user {
+  font-weight: 500;
+}
+
+.btn-logout {
+  background: transparent;
+  border: 2px solid #1abc9c;
+  color: #1abc9c;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-logout:hover {
+  background: #1abc9c;
+  color: #fff;
+}
+
+.historico {
+  margin-top: 120px;
+  padding: 40px;
+  background: #181818;
+  color: #e0e0e0;
+}
+
+.historico h2 {
+  margin-bottom: 20px;
+  color: #1abc9c;
+}
+
+.historico ul {
+  list-style: none;
+  padding: 0;
+}
+
+.historico li {
+  padding: 10px 0;
+  border-bottom: 1px solid #333;
+}
+
+.btn-meus {
+  background: transparent;
+  border: 2px solid #1abc9c;
+  color: #1abc9c;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-meus:hover {
+  background: #1abc9c;
+  color: #fff;
+}
+
+.modal-historico {
+  background: #1e1e1e;
+  padding: 30px;
+  border-radius: 10px;
+  width: 400px;
+  color: #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-historico h2 {
+  text-align: center;
+  color: #1abc9c;
+}
+
+.modal-historico ul {
+  list-style: none;
+  padding: 0;
+}
+
+.modal-historico li {
+  padding: 10px;
+  border-bottom: 1px solid #333;
+}
+
+.btn-fechar {
+  align-self: center;
+  background: #1abc9c;
+  border: none;
+  color: white;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-fechar:hover {
+  background: transparent;
+  border: 2px solid #1abc9c;
+  color: #1abc9c;
+}

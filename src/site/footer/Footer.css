@@ -1,0 +1,25 @@
+.footer {
+  background-color: #272727;
+  padding: 30px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+.footer-content {
+  text-align: center;
+  line-height: 1.6;
+}
+
+.footer-content h2 {
+  font-size: 1.8rem;
+  color: #1abc9c; /* cor principal do site */
+  margin-bottom: 10px;
+}
+
+.footer-content p {
+  font-size: 1rem;
+  color: #ccc;
+  margin: 2px 0;
+}

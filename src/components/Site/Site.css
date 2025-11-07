@@ -1,0 +1,27 @@
+.site-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(to right, #6366f1, #8b5cf6);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+.site-link {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background-color: white;
+  color: #6366f1;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.site-link:hover {
+  background-color: #e5e7eb;
+}

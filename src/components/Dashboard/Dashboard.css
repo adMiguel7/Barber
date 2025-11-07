@@ -1,0 +1,61 @@
+.dashboard-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  padding: 1px 1px;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  max-width: 1200px; 
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.hero-image {
+  width: 100%;
+  height: 585px;
+  object-fit: cover;
+  filter: brightness(70%);
+  transition: transform 0.3s;
+}
+
+.hero:hover .hero-image {
+  transform: scale(1.03);
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.hero-button {
+  display: inline-block;
+  background: #000;
+  color: #fff;
+  padding: 14px 28px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 50px;
+  text-decoration: none;
+  transition: 0.3s;
+  margin-top: 430px;
+}
+
+.hero-button:hover {
+  background: #a5a5a5;
+  transform: scale(1.05);
+}

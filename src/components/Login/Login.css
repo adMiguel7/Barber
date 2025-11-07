@@ -1,0 +1,161 @@
+/* Login.css */
+
+/* Fundo da página */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(135deg, #0d1117 0%, #1b1b1b 100%);
+}
+
+/* Container do lado esquerdo (login) */
+.login-left {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Caixa de login */
+.login-box {
+  padding: 40px 32px;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  background-color: #1e1e1e;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.login-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+/* Título do login */
+.login-box h4 {
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+  color: #0d6efd; /* azul destaque */
+}
+
+/* Texto de instrução */
+.login-box p {
+  margin-bottom: 24px;
+  color: #ccc;
+  font-size: 14px;
+}
+
+/* Campos de texto */
+.login-box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background-color: #2c2c2c;
+  color: #fff;
+  font-size: 14px;
+  transition: border 0.3s;
+}
+
+.login-box input:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 8px rgba(13,110,253,0.4);
+}
+
+/* Labels */
+.login-box label {
+  display: block;
+  margin-bottom: 6px;
+  color: #aaa;
+  font-size: 13px;
+  text-align: left;
+}
+
+/* Checkbox */
+.login-box .MuiCheckbox-root {
+  color: #0d6efd;
+}
+
+/* Botões */
+.login-box .MuiButton-contained {
+  margin-top: 16px;
+  width: 100%;
+  padding: 12px;
+  background-color: #0d6efd;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.login-box .MuiButton-contained:hover {
+  background-color: #0b5ed7;
+  transform: translateY(-2px);
+}
+
+/* Lado direito (instruções) */
+.login-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 48px;
+  overflow-y: auto;
+  background-color: #111;
+  color: #fff;
+}
+
+.login-right h3, .login-right h5, .login-right p {
+  color: #ccc;
+  margin-bottom: 12px;
+}
+
+/* Modal de registro */
+.register-modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #1e1e1e;
+  padding: 32px;
+  border-radius: 20px;
+  min-width: 320px;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.register-modal h5 {
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #0d6efd;
+}
+
+/* Responsividade */
+@media (max-width: 900px) {
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-left, .login-right {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .login-box {
+    max-width: 90%;
+    padding: 32px 20px;
+  }
+
+  .login-right {
+    padding: 24px;
+  }
+}

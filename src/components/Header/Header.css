@@ -1,0 +1,68 @@
+/* Container do header */
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* espaço entre logo e perfil */
+  height: 80px;
+  padding: 0 30px; /* padding horizontal mais flexível */
+  background: linear-gradient(180deg, #242424, #3a3a3a);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  position: relative;
+  z-index: 100;
+}
+
+/* Logo da barbearia centralizada */
+.logo-text {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  flex: 1; /* ocupa o espaço restante */
+}
+
+/* Perfil do usuário */
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Foto do perfil */
+.profile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  transition: 0.2s;
+}
+
+.profile-icon:hover {
+  transform: scale(1.1);
+  border-color: #0d6efd;
+}
+
+/* Nome do usuário */
+.profile-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0 15px;
+  }
+
+  .logo-text {
+    font-size: 1.4rem;
+  }
+
+  .profile-name {
+    display: none; /* esconde o nome em telas pequenas */
+  }
+}
