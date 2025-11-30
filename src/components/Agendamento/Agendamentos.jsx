@@ -1,36 +1,97 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "../../api";
 import { CalendarDays, Clock, Scissors, Phone, User, X, Plus, Edit, Trash } from "lucide-react";
-import "./agendamentos.css";
+import "./Agendamentos.css";
 
 export default function Agendamentos() {
-  const [dataSelecionada, setDataSelecionada] = useState(new Date());
+  // Helper to get YYYY-MM-DD from Date
+  const toISODate = (date) => date.toISOString().split("T")[0];
+
+  // Always store selected date as a Date object at midnight
+  const [dataSelecionada, setDataSelecionada] = useState(() => {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return now;
+  });
   const [modalAberto, setModalAberto] = useState(false);
   const [modalNovo, setModalNovo] = useState(false);
   const [editando, setEditando] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [agendamentos, setAgendamentos] = useState({
-    "2025-10-05": [
-      { hora: "09:00", cliente: "Carlos Lima", servico: "Corte Social", telefone: "32911111111" },
-      { hora: "10:00", cliente: "Marcos Paulo", servico: "Barba Completa", telefone: "32922222222" },
-    ],
-    "2025-10-10": [
-      { hora: "13:00", cliente: "André Souza", servico: "Corte Degradê", telefone: "32933333333" },
-    ],
-    "2025-10-15": [
-      { hora: "15:00", cliente: "Felipe Rocha", servico: "Corte + Barba", telefone: "32944444444" },
-    ],
-    "2025-10-19": [
-      { hora: "09:00", cliente: "João Silva", servico: "Corte + Barba", telefone: "32999999999" },
-      { hora: "10:00", cliente: "Pedro Rocha", servico: "Corte Degradê", telefone: "32888888888" },
-      { hora: "13:00", cliente: "Gustavo Bigode", servico: "Química", telefone: "32777777777" },
-    ],
-    "2025-10-28": [
-      { hora: "11:00", cliente: "Lucas Oliveira", servico: "Corte + Sobrancelha", telefone: "32666666666" },
-    ],
-  });
+  const [agendamentos, setAgendamentos] = useState({});
+  
+  // Dados para dropdowns
+  const [servicos, setServicos] = useState([]);
+  const [barbeiros, setBarbeiros] = useState([]);
+  const [clientes, setClientes] = useState([]);
 
-  const agendamentosDia =
-    agendamentos[dataSelecionada.toISOString().split("T")[0]] || [];
+  // Buscar dados do backend
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      
+      // Buscar serviços
+      const servicosResponse = await api.get("/api/services");
+      setServicos(servicosResponse.data);
+      
+      // Buscar barbeiros
+      try {
+        const barbeirosResponse = await api.get("/api/barbers");
+        setBarbeiros(barbeirosResponse.data);
+      } catch (e) {
+        console.log("Barbeiros não disponíveis");
+      }
+      
+      // Buscar clientes
+      try {
+        const clientesResponse = await api.get("/api/clients");
+        setClientes(clientesResponse.data);
+      } catch (e) {
+        console.log("Clientes não disponíveis");
+      }
+      
+      // Buscar agendamentos
+      try {
+        const agendamentosResponse = await api.get("/api/appointments/admin");
+        // Agrupar por data
+        const agendamentosAgrupados = {};
+        agendamentosResponse.data.forEach(apt => {
+          const data = apt.startTime?.split('T')[0];
+          if (!agendamentosAgrupados[data]) {
+            agendamentosAgrupados[data] = [];
+          }
+
+          console.log("Agendamentos agrupados: ", agendamentosAgrupados);
+
+          agendamentosAgrupados[data].push({
+            id: apt.id,
+            hora: apt.startTime?.split('T')[1]?.substring(0, 5),
+            cliente: apt.clientName,
+            clienteId: apt.clientId,
+            servico: apt.serviceName,
+            servicoId: apt.serviceId,
+            barbeiroId: apt.barberId,
+            telefone: "",
+            status: apt.status
+          });
+        });
+        setAgendamentos(agendamentosAgrupados);
+      } catch (e) {
+        console.log("Agendamentos não disponíveis");
+      }
+    } catch (error) {
+      console.error("Erro ao buscar dados:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Always use normalized date string for lookup
+  const agendamentosDia = agendamentos[toISODate(dataSelecionada)] || [];
 
   const diasNoMes = new Date(
     dataSelecionada.getFullYear(),
@@ -44,6 +105,7 @@ export default function Agendamentos() {
   const handleDiaClick = (dia) => {
     const data = new Date(dataSelecionada);
     data.setDate(dia);
+    data.setHours(0, 0, 0, 0); // normalize to midnight
     setDataSelecionada(data);
     setModalAberto(true);
   };
@@ -63,48 +125,77 @@ export default function Agendamentos() {
   const [novoAgendamento, setNovoAgendamento] = useState({
     data: "",
     hora: "",
-    cliente: "",
-    servico: "",
-    telefone: "",
+    clientId: "",
+    serviceId: "",
+    barberId: "",
   });
 
-  const salvarAgendamento = () => {
-    if (!novoAgendamento.data || !novoAgendamento.hora || !novoAgendamento.cliente) return;
-    setAgendamentos((prev) => {
-      const lista = prev[novoAgendamento.data] || [];
-      let atualizados;
-
-      if (editando !== null) {
-        // editar existente
-        atualizados = [...lista];
-        atualizados[editando] = { ...novoAgendamento };
-      } else {
-        atualizados = [...lista, novoAgendamento];
-      }
-
-      return { ...prev, [novoAgendamento.data]: atualizados };
-    });
-
-    setModalNovo(false);
-    setEditando(null);
-    setNovoAgendamento({ data: "", hora: "", cliente: "", servico: "", telefone: "" });
+  const salvarAgendamento = async () => {
+    if (!novoAgendamento.data || !novoAgendamento.hora || !novoAgendamento.clientId || !novoAgendamento.serviceId || !novoAgendamento.barberId) {
+      alert("Preencha todos os campos obrigatórios!");
+      return;
+    }
+    
+    try {
+      const payload = {
+        serviceId: parseInt(novoAgendamento.serviceId),
+        clientId: parseInt(novoAgendamento.clientId),
+        barberId: parseInt(novoAgendamento.barberId),
+        date: novoAgendamento.data,
+        time: novoAgendamento.hora.length === 5 ? novoAgendamento.hora + ":00" : novoAgendamento.hora
+      };
+      
+      console.log("Enviando payload:", JSON.stringify(payload, null, 2));
+      
+      await api.post("/api/appointments", payload);
+      
+      // Recarregar agendamentos
+      await fetchData();
+      
+      setModalNovo(false);
+      setEditando(null);
+      setNovoAgendamento({ data: "", hora: "", clientId: "", serviceId: "", barberId: "" });
+    } catch (error) {
+      console.error("Erro completo:", error.response?.data);
+      const errorMsg = error.response?.data?.message || 
+                       error.response?.data?.details ? JSON.stringify(error.response.data.details) :
+                       error.message;
+      alert("Erro ao salvar agendamento: " + errorMsg);
+    }
   };
 
   const editarAgendamento = (index) => {
+    const agendamento = agendamentosDia[index];
     const dataStr = dataSelecionada.toISOString().split("T")[0];
-    setNovoAgendamento({ ...agendamentosDia[index], data: dataStr });
+    setNovoAgendamento({ 
+      data: dataStr,
+      hora: agendamento.hora,
+      clientId: agendamento.clienteId || "",
+      serviceId: agendamento.servicoId || "",
+      barberId: agendamento.barbeiroId || ""
+    });
     setEditando(index);
     setModalNovo(true);
   };
 
-  const excluirAgendamento = (index) => {
-    const dataStr = dataSelecionada.toISOString().split("T")[0];
-    setAgendamentos((prev) => {
-      const atualizados = [...prev[dataStr]];
-      atualizados.splice(index, 1);
-      return { ...prev, [dataStr]: atualizados };
-    });
+  const excluirAgendamento = async (index) => {
+    const agendamento = agendamentosDia[index];
+    if (window.confirm("Deseja cancelar este agendamento?")) {
+      try {
+        if (agendamento.id) {
+          await api.delete(`/api/appointments/${agendamento.id}`);
+        }
+        await fetchData();
+      } catch (error) {
+        alert("Erro ao cancelar agendamento: " + (error.response?.data?.message || error.message));
+        console.error(error);
+      }
+    }
   };
+
+  if (loading) {
+    return <div className="agenda-container"><p>Carregando...</p></div>;
+  }
 
   return (
     <div className="agenda-container">
@@ -126,8 +217,8 @@ export default function Agendamentos() {
       </div>
 
       <div className="calendario-grid">
-        {["D", "S", "T", "Q", "Q", "S", "S"].map((d) => (
-          <div key={d} className="dia-header">{d}</div>
+        {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
+          <div key={i} className="dia-header">{d}</div>
         ))}
 
         {[...Array(diasNoMes)].map((_, i) => {
@@ -213,30 +304,45 @@ export default function Agendamentos() {
                   setNovoAgendamento({ ...novoAgendamento, hora: e.target.value })
                 }
               />
-              <input
-                type="text"
-                placeholder="Cliente"
-                value={novoAgendamento.cliente}
+              <select
+                value={novoAgendamento.clientId}
                 onChange={(e) =>
-                  setNovoAgendamento({ ...novoAgendamento, cliente: e.target.value })
+                  setNovoAgendamento({ ...novoAgendamento, clientId: e.target.value })
                 }
-              />
-              <input
-                type="text"
-                placeholder="Serviço"
-                value={novoAgendamento.servico}
+              >
+                <option value="">Selecione o Cliente</option>
+                {clientes.map((cliente) => (
+                  <option key={cliente.id} value={cliente.id}>
+                    {cliente.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={novoAgendamento.serviceId}
                 onChange={(e) =>
-                  setNovoAgendamento({ ...novoAgendamento, servico: e.target.value })
+                  setNovoAgendamento({ ...novoAgendamento, serviceId: e.target.value })
                 }
-              />
-              <input
-                type="text"
-                placeholder="Telefone"
-                value={novoAgendamento.telefone}
+              >
+                <option value="">Selecione o Serviço</option>
+                {servicos.map((servico) => (
+                  <option key={servico.id} value={servico.id}>
+                    {servico.name} - {servico.displayValue || `R$${servico.value?.toFixed(2)}`}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={novoAgendamento.barberId}
                 onChange={(e) =>
-                  setNovoAgendamento({ ...novoAgendamento, telefone: e.target.value })
+                  setNovoAgendamento({ ...novoAgendamento, barberId: e.target.value })
                 }
-              />
+              >
+                <option value="">Selecione o Barbeiro</option>
+                {barbeiros.map((barbeiro) => (
+                  <option key={barbeiro.id} value={barbeiro.id}>
+                    {barbeiro.name}
+                  </option>
+                ))}
+              </select>
               <button className="salvar" onClick={salvarAgendamento}>
                 💾 Salvar
               </button>

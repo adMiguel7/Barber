@@ -1,6 +1,7 @@
 // LoginPage.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '../../api';
 import {
   Box,
   Button,
@@ -21,6 +22,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [registerData, setRegisterData] = useState({
     name: '',
@@ -31,15 +33,24 @@ function LoginPage() {
 
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    if (email === 'admin@admin.com' && password === 'admin123') {
+    try {
+      const response = await api.post('/auth/login', { email, password });
+      const { token } = response.data;
+      
+      localStorage.setItem('token', token);
       localStorage.setItem('isAuthenticated', 'true');
-      navigate('/');
-    } else {
-      setError('Credenciais inválidas. Tente novamente.');
+      
+      navigate('/admin/agendamentos');
+    } catch (err) {
+      console.error('Login error:', err);
+      setError(err.response?.data?.message || 'Credenciais inválidas. Tente novamente.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -48,11 +59,27 @@ function LoginPage() {
     setRegisterData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
-    console.log('Dados de registro:', registerData);
-    setShowModal(false);
-    alert('Cadastro realizado com sucesso!');
+    setLoading(true);
+    
+    try {
+      await api.post('/auth/register', {
+        name: registerData.name,
+        email: registerData.email,
+        password: registerData.password,
+        phoneNumber: registerData.phone
+      });
+      
+      setShowModal(false);
+      alert('Cadastro realizado com sucesso! Faça login para continuar.');
+      setRegisterData({ name: '', email: '', password: '', phone: '' });
+    } catch (err) {
+      console.error('Register error:', err);
+      alert(err.response?.data || 'Erro ao realizar cadastro. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -137,8 +164,8 @@ function LoginPage() {
                 {error}
               </Typography>
             )}
-            <Button type="submit" variant="contained" color="primary" fullWidth sx={{ mt: 2 }}>
-              Login
+            <Button type="submit" variant="contained" color="primary" fullWidth sx={{ mt: 2 }} disabled={loading}>
+              {loading ? 'Carregando...' : 'Login'}
             </Button>
           </form>
           <Typography mt={2}>
