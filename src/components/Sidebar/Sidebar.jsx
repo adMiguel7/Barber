@@ -1,21 +1,28 @@
 // Sidebar.jsx
-import { BarChart2, ShoppingBag, Users, ShoppingCart, Settings, Menu } from "lucide-react";
+import { BarChart2, ShoppingBag, Users, ShoppingCart, Settings, Menu, LogOut } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
 export default function Sidebar({ quantidadeAgendamentos }) {
   const [isOpen, setIsOpen] = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const SIDEBAR_ITEMS = [
     
-    { name: "Agendamentos", icon: ShoppingBag, color: "#8B5CF6", href: "/agendamentos", badge: quantidadeAgendamentos },
-    { name: "Clientes", icon: Users, color: "#EC4899", href: "/clientes" },
-    { name: "Serviços", icon: ShoppingCart, color: "#F59E0B", href: "/servicos" },
-    { name: "Configurações", icon: Settings, color: "#3B82F6", href: "/configuracoes" },
+    { name: "Agendamentos", icon: ShoppingBag, color: "#8B5CF6", href: "/admin/agendamentos", badge: quantidadeAgendamentos },
+    { name: "Clientes", icon: Users, color: "#EC4899", href: "/admin/clientes" },
+    { name: "Serviços", icon: ShoppingCart, color: "#F59E0B", href: "/admin/servicos" },
+    { name: "Configurações", icon: Settings, color: "#3B82F6", href: "/admin/configuracoes" },
   ];
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('isAuthenticated');
+    navigate('/login');
+  };
 
   return (
     <motion.div
@@ -63,6 +70,29 @@ export default function Sidebar({ quantidadeAgendamentos }) {
               </Link>
             );
           })}
+          
+          {/* Logout Button */}
+          <motion.div
+            className="sidebar-item logout-item"
+            whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+            onClick={handleLogout}
+            style={{ cursor: 'pointer', marginTop: 'auto' }}
+          >
+            <LogOut size={24} style={{ color: "#EF4444" }} />
+            <AnimatePresence>
+              {isOpen && (
+                <motion.span
+                  className="sidebar-item-text"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  Sair
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </nav>
       </div>
     </motion.div>

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import api from "../../api";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import HairIcon from '@mui/icons-material/ContentCut';
 import BeardIcon from '@mui/icons-material/Face';
@@ -19,61 +20,144 @@ const iconeServico = {
 };
 
 const Servicos = () => {
-  const [servicos, setServicos] = useState([
-    { nome: "Serviço Exemplo", duracao: "1h:00min", valor: "R$50,00" },
-    { nome: "Bigode", duracao: "2h:00min", valor: "R$30,00" },
-    { nome: "Cabelo", duracao: "1h:00min", valor: "R$25,00" },
-    { nome: "Cabelo + Barba", duracao: "1h:20min", valor: "R$40,00" },
-    { nome: "Degrade", duracao: "30min", valor: "R$15,00" },
-    { nome: "Navalhado", duracao: "30min", valor: "R$15,00" },
-    { nome: "Pigmentaçao", duracao: "25min", valor: "R$15,00" },
-    { nome: "Quimicas", duracao: "1h:20min", valor: "R$15,00" },
-    { nome: "Hidratação", duracao: "1h:30min", valor: "R$80,00" },
-  ]);
+  const [servicos, setServicos] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const [pesquisa, setPesquisa] = useState("");
   const [modalAberto, setModalAberto] = useState(false);
-  const [servicoAtual, setServicoAtual] = useState({ nome: "", duracao: "", valor: "" });
+  const [servicoAtual, setServicoAtual] = useState({ 
+    name: "", 
+    durationInMinutes: "", 
+    value: "",
+    description: "",
+    category: "Cabelo",
+    isActive: true
+  });
   const [editando, setEditando] = useState(false);
-  const [indexEdicao, setIndexEdicao] = useState(null);
+  const [servicoIdEdicao, setServicoIdEdicao] = useState(null);
+
+  // Buscar serviços do backend
+  useEffect(() => {
+    fetchServicos();
+  }, []);
+
+  const fetchServicos = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get("/api/services");
+      setServicos(response.data);
+    } catch (error) {
+      console.error("Erro ao buscar serviços:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Converter duração em minutos para formato legível
+  const formatDuration = (minutes) => {
+    if (!minutes) return "";
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours > 0 && mins > 0) return `${hours}h:${mins}min`;
+    if (hours > 0) return `${hours}h:00min`;
+    return `${mins}min`;
+  };
+
+  // Converter formato legível para minutos
+  const parseDurationToMinutes = (duration) => {
+    if (!duration) return 0;
+    // Se já for número, retorna
+    if (typeof duration === 'number') return duration;
+    
+    // Tenta extrair horas e minutos
+    const match = duration.match(/(\d+)h?:?(\d+)?min?/);
+    if (match) {
+      const hours = parseInt(match[1]) || 0;
+      const mins = parseInt(match[2]) || 0;
+      return hours * 60 + mins;
+    }
+    return parseInt(duration) || 0;
+  };
 
   const servicosFiltrados = servicos.filter(servico =>
-    servico.nome.toLowerCase().includes(pesquisa.toLowerCase())
+    servico.name?.toLowerCase().includes(pesquisa.toLowerCase())
   );
 
   const abrirAdicionar = () => {
-    setServicoAtual({ nome: "", duracao: "", valor: "" });
+    setServicoAtual({ 
+      name: "", 
+      durationInMinutes: "", 
+      value: "",
+      description: "",
+      category: "Cabelo",
+      isActive: true
+    });
     setEditando(false);
+    setServicoIdEdicao(null);
     setModalAberto(true);
   };
 
-  const abrirEditar = (servico, index) => {
-    setServicoAtual(servico);
-    setIndexEdicao(index);
+  const abrirEditar = (servico) => {
+    setServicoAtual({
+      name: servico.name,
+      durationInMinutes: servico.durationInMinutes,
+      value: servico.value,
+      description: servico.description || "",
+      category: servico.category || "Cabelo",
+      isActive: servico.isActive
+    });
+    setServicoIdEdicao(servico.id);
     setEditando(true);
     setModalAberto(true);
   };
 
-  const salvarServico = () => {
-    if (!servicoAtual.nome || !servicoAtual.duracao || !servicoAtual.valor) return;
-
-    if (editando) {
-      const novosServicos = [...servicos];
-      novosServicos[indexEdicao] = servicoAtual;
-      setServicos(novosServicos);
-    } else {
-      setServicos([...servicos, servicoAtual]);
+  const salvarServico = async () => {
+    if (!servicoAtual.name || !servicoAtual.durationInMinutes || !servicoAtual.value) {
+      alert("Preencha todos os campos obrigatórios!");
+      return;
     }
-    setModalAberto(false);
+    
+    try {
+      const payload = {
+        name: servicoAtual.name,
+        description: servicoAtual.description || `Serviço de ${servicoAtual.name}`,
+        value: parseFloat(servicoAtual.value),
+        durationInMinutes: typeof servicoAtual.durationInMinutes === 'number' 
+          ? servicoAtual.durationInMinutes 
+          : parseDurationToMinutes(servicoAtual.durationInMinutes),
+        category: servicoAtual.category || "Cabelo",
+        isActive: servicoAtual.isActive !== undefined ? servicoAtual.isActive : true
+      };
+
+      if (editando && servicoIdEdicao) {
+        await api.put(`/api/services/admin/${servicoIdEdicao}`, payload);
+      } else {
+        await api.post("/api/services/admin", payload);
+      }
+      
+      await fetchServicos();
+      setModalAberto(false);
+    } catch (error) {
+      alert("Erro ao salvar serviço: " + (error.response?.data?.message || error.message));
+      console.error(error);
+    }
   };
 
-  const excluirServico = (index) => {
+  const excluirServico = async (id) => {
     if (window.confirm("Deseja excluir este serviço?")) {
-      const novos = [...servicos];
-      novos.splice(index, 1);
-      setServicos(novos);
+      try {
+        await api.delete(`/api/services/admin/services/${id}`);
+        await fetchServicos();
+      } catch (error) {
+        alert("Erro ao excluir serviço: " + (error.response?.data?.message || error.message));
+        console.error(error);
+      }
     }
   };
+
+  if (loading) {
+    return <div className="servicos-container"><p>Carregando serviços...</p></div>;
+  }
 
   return (
     <div className="servicos-container">
@@ -90,17 +174,17 @@ const Servicos = () => {
 
       <div className="servicos-lista">
         {servicosFiltrados.length > 0 ? (
-          servicosFiltrados.map((servico, index) => (
-            <div className="servico-card" key={index}>
-              <div className="servico-icone">{iconeServico[servico.nome] || <HairIcon style={{ fontSize: 30 }} />}</div>
+          servicosFiltrados.map((servico) => (
+            <div className="servico-card" key={servico.id}>
+              <div className="servico-icone">{iconeServico[servico.name] || <HairIcon style={{ fontSize: 30 }} />}</div>
               <div className="servico-info">
-                <span className="nome">{servico.nome}</span>
-                <span className="duracao">⏱ {servico.duracao}</span>
+                <span className="nome">{servico.name}</span>
+                <span className="duracao">⏱ {servico.displayDuration || formatDuration(servico.durationInMinutes)}</span>
               </div>
               <div className="servico-actions">
-                <span className="valor">{servico.valor}</span>
-                <button className="edit-btn" onClick={() => abrirEditar(servico, index)}><FaEdit /></button>
-                <button className="delete-btn" onClick={() => excluirServico(index)}><FaTrashAlt /></button>
+                <span className="valor">{servico.displayValue || `R$${servico.value?.toFixed(2).replace('.', ',')}`}</span>
+                <button className="edit-btn" onClick={() => abrirEditar(servico)}><FaEdit /></button>
+                <button className="delete-btn" onClick={() => excluirServico(servico.id)}><FaTrashAlt /></button>
               </div>
             </div>
           ))
@@ -116,21 +200,38 @@ const Servicos = () => {
             <input
               type="text"
               placeholder="Nome"
-              value={servicoAtual.nome}
-              onChange={(e) => setServicoAtual({ ...servicoAtual, nome: e.target.value })}
+              value={servicoAtual.name}
+              onChange={(e) => setServicoAtual({ ...servicoAtual, name: e.target.value })}
+            />
+            <input
+              type="number"
+              placeholder="Duração (minutos)"
+              value={servicoAtual.durationInMinutes}
+              onChange={(e) => setServicoAtual({ ...servicoAtual, durationInMinutes: parseInt(e.target.value) || "" })}
+            />
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Valor (ex: 50.00)"
+              value={servicoAtual.value}
+              onChange={(e) => setServicoAtual({ ...servicoAtual, value: e.target.value })}
             />
             <input
               type="text"
-              placeholder="Duração"
-              value={servicoAtual.duracao}
-              onChange={(e) => setServicoAtual({ ...servicoAtual, duracao: e.target.value })}
+              placeholder="Descrição (mínimo 50 caracteres)"
+              value={servicoAtual.description}
+              onChange={(e) => setServicoAtual({ ...servicoAtual, description: e.target.value })}
             />
-            <input
-              type="text"
-              placeholder="Valor"
-              value={servicoAtual.valor}
-              onChange={(e) => setServicoAtual({ ...servicoAtual, valor: e.target.value })}
-            />
+            <select
+              value={servicoAtual.category}
+              onChange={(e) => setServicoAtual({ ...servicoAtual, category: e.target.value })}
+            >
+              <option value="Cabelo">Cabelo</option>
+              <option value="Barba">Barba</option>
+              <option value="Química">Química</option>
+              <option value="Tratamento">Tratamento</option>
+              <option value="Combo">Combo</option>
+            </select>
             <div className="modal-actions">
               <button className="btn-cancelar" onClick={() => setModalAberto(false)}>Cancelar</button>
               <button className="btn-salvar" onClick={salvarServico}>{editando ? "Salvar" : "Adicionar"}</button>

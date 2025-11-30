@@ -1,22 +1,7 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import api from "../../api";
 import { FaEdit, FaTrashAlt, FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import "./Clientes.css";
-
-/* ==================== DADOS INICIAIS ==================== */
-const historicoInicial = [
-  { nome: "Matheus", servico: "Tesoura + Sobrancelha", data: "2025-10-06", horario: "14:00", valor: 45, status: "Concluído" },
-  { nome: "Silva", servico: "Sobrancelha", data: "2025-10-06", horario: "15:00", valor: 20, status: "Concluído" },
-  { nome: "Gustavo", servico: "Social", data: "2025-10-06", horario: "17:00", valor: 30, status: "Cancelado" },
-  { nome: "Barbosa", servico: "Degradê navalhado + Barba", data: "2025-10-07", horario: "09:00", valor: 55, status: "Concluído" },
-  { nome: "Lucas", servico: "Química", data: "2025-10-07", horario: "12:00", valor: 40, status: "Concluído" },
-  { nome: "Tadeu", servico: "Degradê + Barba", data: "2025-10-08", horario: "10:00", valor: 50, status: "Cancelado" },
-  { nome: "Bigode", servico: "Degradê", data: "2025-10-08", horario: "10:00", valor: 50, status: "Concluído" },
-  { nome: "Lucas", servico: "Barba", data: "2025-10-08", horario: "10:00", valor: 50, status: "Concluído" },
-  { nome: "João", servico: "Corte + Hidratação", data: "2025-10-09", horario: "14:30", valor: 80, status: "Concluído" },
-  { nome: "Pedro", servico: "Social + Sobrancelha", data: "2025-10-10", horario: "16:00", valor: 40, status: "Concluído" },
-  { nome: "Cleiton", servico: "Social", data: "2025-10-10", horario: "17:00", valor: 40, status: "Concluído" },
-  { nome: "Matheus", servico: "Corte Social", data: "2025-10-06", horario: "11:00", valor: 90, status: "Concluído" },
-];
 
 /* ==================== FUNÇÕES AUXILIARES ==================== */
 // Corrigido para que a semana comece na segunda-feira
@@ -40,7 +25,47 @@ const formatDate = (date) => date.toISOString().split("T")[0];
 
 /* ==================== COMPONENTE PRINCIPAL ==================== */
 const Clientes = () => {
-  const [historico, setHistorico] = useState(historicoInicial);
+  const [clients, setClients] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Buscar dados do back-end ao montar o componente
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        // Buscar clientes
+        const clientsResponse = await api.get("/api/clients");
+        setClients(clientsResponse.data);
+        
+        // Buscar agendamentos (para admin)
+        try {
+          const appointmentsResponse = await api.get("/api/appointments/admin");
+          // Transform appointments to the expected format
+          const formattedAppointments = appointmentsResponse.data.map(apt => ({
+            id: apt.id,
+            nome: apt.clientName,
+            servico: apt.serviceName,
+            data: apt.startTime?.split('T')[0],
+            horario: apt.startTime?.split('T')[1]?.substring(0, 5),
+            valor: apt.serviceValue || 0,
+            status: apt.status === 'SCHEDULED' ? 'Agendado' : 
+                   apt.status === 'COMPLETED' ? 'Concluído' : 
+                   apt.status === 'CANCELLED' ? 'Cancelado' : apt.status
+          }));
+          setAppointments(formattedAppointments);
+        } catch (err) {
+          console.log("Agendamentos não disponíveis:", err);
+        }
+      } catch (error) {
+        console.error("Erro ao buscar dados:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+  
   const [editando, setEditando] = useState(null);
   const [formData, setFormData] = useState({
     nome: "",
@@ -73,23 +98,93 @@ const Clientes = () => {
   const fecharEdicao = () => setEditando(null);
 
   const salvarEdicao = () => {
-    setHistorico((prev) =>
+    setAppointments((prev) =>
       prev.map((c) => (c === editando ? { ...formData } : c))
     );
     fecharEdicao();
   };
 
-  const excluirItem = (item) => {
+  const excluirItem = async (item) => {
     if (window.confirm(`Excluir o registro de ${item.nome}?`)) {
-      setHistorico((prev) => prev.filter((c) => c !== item));
+      try {
+        if (item.id) {
+          await api.delete(`/api/appointments/${item.id}`);
+        }
+        setAppointments((prev) => prev.filter((c) => c !== item));
+      } catch (error) {
+        console.error("Erro ao excluir:", error);
+        alert("Erro ao excluir registro");
+      }
     }
   };
 
   /* ==================== RENDERIZAÇÃO ==================== */
+  // Novo cliente
+  const [novoCliente, setNovoCliente] = useState({
+    name: "",
+    email: "",
+    phoneNumber: "",
+    password: "",
+  });
+  const [modalNovo, setModalNovo] = useState(false);
+
+  const criarCliente = async () => {
+    try {
+      await api.post("/api/clients", novoCliente);
+      // Refresh clients list
+      const response = await api.get("/api/clients");
+      setClients(response.data);
+      setModalNovo(false);
+      setNovoCliente({ name: "", email: "", phoneNumber: "", password: "" });
+      alert("Cliente criado com sucesso!");
+    } catch (error) {
+      alert("Erro ao criar cliente: " + (error.response?.data?.message || error.message));
+      console.error(error);
+    }
+  };
+
+  if (loading) {
+    return <div className="historico-container"><p>Carregando...</p></div>;
+  }
+
   return (
     <div className="historico-container">
       <h1>💈 Histórico Semanal de Clientes</h1>
       <p className="subtitulo">Veja os atendimentos organizados de segunda a domingo</p>
+
+      <button style={{marginBottom: 16}} onClick={() => setModalNovo(true)}>
+        ➕ Novo Cliente
+      </button>
+
+      {/* Modal Novo Cliente */}
+      {modalNovo && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h2>Novo Cliente</h2>
+            {[{ label: "Nome", key: "name", type: "text" },
+              { label: "Email", key: "email", type: "email" },
+              { label: "Telefone", key: "phoneNumber", type: "tel" },
+              { label: "Senha", key: "password", type: "password" }].map((field) => (
+              <label key={field.key}>
+                {field.label}:
+                <input
+                  type={field.type}
+                  value={novoCliente[field.key]}
+                  onChange={(e) => setNovoCliente({ ...novoCliente, [field.key]: e.target.value })}
+                />
+              </label>
+            ))}
+            <div className="modal-buttons">
+              <button className="salvar" onClick={criarCliente}>
+                Salvar
+              </button>
+              <button className="cancelar" onClick={() => setModalNovo(false)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Navegação */}
       <div className="week-navigation">
@@ -105,7 +200,7 @@ const Clientes = () => {
       <div className="week-grid">
         {semanaAtual.map((dia) => {
           const dataStr = formatDate(dia);
-          const atendimentos = historico.filter((h) => h.data === dataStr);
+          const atendimentos = appointments.filter((h) => h.data === dataStr);
           const diaFormatado = dia.toLocaleDateString("pt-BR", {
             weekday: "long",
             day: "2-digit",
@@ -137,7 +232,7 @@ const Clientes = () => {
 
                       <div className="detalhes">
                         <span>{item.horario}</span> |{" "}
-                        <span>R$ {item.valor.toFixed(2)}</span>
+                        <span>R$ {typeof item.valor === 'number' ? item.valor.toFixed(2) : item.valor}</span>
                       </div>
 
                       <div className="acoes">
